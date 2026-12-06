@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seychelles Odyssey</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: linear-gradient(180deg, #0d1629 0%, #1e294a 45%, #3b4973 78%, #6d7496 100%);
+    background-attachment: fixed;
+    color: #f1f5f9;
+    min-height: 100vh;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .box {
+    width: 100%;
+    max-width: 740px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(186, 200, 235, 0.25);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  h1 {
+    margin: 0 0 14px 0;
+    font-size: 1.5rem;
+    letter-spacing: 0.08em;
+    color: #cbd5e1;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .controls button {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.92rem;
+    font-weight: bold;
+    cursor: pointer;
+    color: #fff;
+  }
+  .btn-play { background: #2563eb; }
+  .btn-pause { background: #d97706; }
+  .btn-rewind { background: #475569; }
+  .btn-stop { background: #dc2626; }
+  .status {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .status span {
+    display: block;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #93c5fd;
+    margin-top: 2px;
+  }
+  .chapter {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+  h2 {
+    margin: 0 0 12px 0;
+    font-size: 1.25rem;
+    color: #f8fafc;
+  }
+  .story {
+    white-space: pre-line;
+    line-height: 1.8;
+    font-size: 1.02rem;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 16px;
+    border-radius: 10px;
+    border-left: 3px solid #64748b;
+    margin-bottom: 18px;
+  }
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .choice-btn {
+    background: rgba(51, 65, 85, 0.8);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 0.98rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .choice-btn:hover {
+    background: rgba(71, 85, 105, 0.95);
+  }
+  .msg {
+    margin-top: 14px;
+    font-size: 0.86rem;
+    color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Seychelles Odyssey</h1>
+
+  <div class="controls">
+    <button class="btn-play" onclick="playScene()">再生</button>
+    <button class="btn-pause" onclick="pauseSpeech()">一時停止</button>
+    <button class="btn-rewind" onclick="rewindScene()">巻き戻し</button>
+    <button class="btn-stop" onclick="stopAll()">終了</button>
+  </div>
+
+  <div class="status">
+    <div>年齢<span id="s-age">0歳</span></div>
+    <div>体力<span id="s-hp">100</span></div>
+    <div>知恵<span id="s-wis">10</span></div>
+    <div>絆<span id="s-bnd">10</span></div>
+  </div>
+
+  <div id="chapter" class="chapter"></div>
+  <h2 id="title"></h2>
+  <div id="story" class="story"></div>
+  <div id="choices" class="choices"></div>
+  <div id="msg" class="msg">明け方のセーシェルから物語が始まります。「再生」で読み上げます。</div>
+</div>
+
+<script>
+const SCENES = {
+  s1: {
+    age: "0歳", chapter: "第1章：明け方の砂浜", title: "薄明かりのセーシェル",
+    text: "インド洋のセーシェル諸島。まだ夜の闇が残り、東の空が淡く白み始めた明け方の砂浜。冷たい潮風が吹く中、あなたは卵の殻を破って顔を上げました。波打ち際まで進む道を選びます。",
+    choices: [
+      { label: "1. 周囲の気配を確かめてから進む", next: "s2", hp: 0, wis: 10, bnd: 0 },
+      { label: "2. 砂の斜面をすべって波際へ向かう", next: "s2", hp: -5, wis: 5, bnd: 5 },
+      { label: "3. 近くの兄弟を助けて一緒に進む", next: "s2", hp: -5, wis: 5, bnd: 15 }
+    ]
+  },
+  s2: {
+    age: "2歳", chapter: "第2章：サンゴ礁の海", title: "朝の光が差し込む浅瀬",
+    text: "セーシェルの海へ入ったあなたは、サンゴ礁と海藻の森で泳ぎと生き抜く力を身につけました。やがて外洋へ向かう海流を感じます。",
+    choices: [
+      { label: "1. 海草の森で体力を整えてから旅立つ", next: "s3", hp: 15, wis: 5, bnd: 5 },
+      { label: "2. 海流の流れを読んで外洋へ乗り出す", next: "s3", hp: 0, wis: 15, bnd: 5 },
+      { label: "3. 仲間の魚やカメと泳ぎを合わせる", next: "s3", hp: 5, wis: 5, bnd: 15 }
+    ]
+  },
+  s3: {
+    age: "9歳", chapter: "第3章：インド洋の大回遊", title: "広大な海路の試練",
+    text: "広い海を回遊する中、漂うゴミや荒波に出会います。これまでの経験があなたの判断を支えます。",
+    choices: [
+      { label: "1. 慎重に流れを見極めて危険を避ける", next: "s4", hp: 5, wis: 15, bnd: 5 },
+      { label: "2. 仲間の動きに合わせて安全に進む", next: "s4", hp: 5, wis: 5, bnd: 15 }
+    ]
+  },
+  s4: {
+    age: "16歳", chapter: "第4章：故郷への帰還", title: "再び明け方のセーシェルへ",
+    text: "長い旅を終え、あなたは生まれ故郷セーシェルの砂浜へと戻ってきました。薄明かりの波音が優しく迎えてくれます。",
+    choices: [
+      { label: "1. 物語の結末を見る", next: "END", hp: 0, wis: 0, bnd: 0 }
+    ]
+  }
+};
+
+let cur = "s1";
+let historyStack = [];
+let st = { hp: 100, wis: 10, bnd: 10, age: "0歳" };
+let ended = false;
+
+function render(id) {
+  if (id === "END") {
+    ended = true;
+    const rank = (st.wis >= 30 && st.bnd >= 30) ? "【真エンディング】海の守護者"
+               : (st.wis >= 25) ? "【グッドエンディング】海流の賢者"
+               : "【ノーマルエンディング】帰還の記憶";
+    document.getElementById("chapter").textContent = "エンディング";
+    document.getElementById("title").textContent = rank;
+    document.getElementById("story").textContent = "あなたは無事に故郷セーシェルの海と浜辺へ帰ってきました。新しい命の物語がまた静かに始まります。「巻き戻し」や「再生」で最初から遊べます。";
+    document.getElementById("choices").innerHTML = '<button class="choice-btn" onclick="resetGame()">最初からやり直す</button>';
+    speakText(rank + "。あなたは無事に故郷セーシェルの浜辺へ帰ってきました。");
+    return;
+  }
+  ended = false;
+  cur = id;
+  const sc = SCENES[id];
+  st.age = sc.age;
+  document.getElementById("s-age").textContent = st.age;
+  document.getElementById("s-hp").textContent = Math.max(0, st.hp);
+  document.getElementById("s-wis").textContent = st.wis;
+  document.getElementById("s-bnd").textContent = st.bnd;
+  document.getElementById("chapter").textContent = sc.chapter;
+  document.getElementById("title").textContent = sc.title;
+  document.getElementById("story").textContent = sc.text;
+
+  const box = document.getElementById("choices");
+  box.innerHTML = "";
+  sc.choices.forEach((c, idx) => {
+    const b = document.createElement("button");
+    b.className = "choice-btn";
+    b.textContent = c.label;
+    b.onclick = () => choose(idx);
+    box.appendChild(b);
+  });
+}
+
+function choose(idx) {
+  const sc = SCENES[cur];
+  const c = sc.choices[idx];
+  if (!c) return;
+  historyStack.push({ sceneId: cur, st: { ...st } });
+  st.hp += c.hp;
+  st.wis += c.wis;
+  st.bnd += c.bnd;
+  render(c.next);
+  if (!ended) playScene();
+}
+
+function speakText(txt) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = "ja-JP";
+  window.speechSynthesis.speak(u);
+}
+
+function playScene() {
+  if (ended) {
+    resetGame();
+    return;
+  }
+  const sc = SCENES[cur];
+  document.getElementById("msg").textContent = "再生中...";
+  speakText(sc.title + "。" + sc.text);
+}
+
+function pauseSpeech() {
+  if ("speechSynthesis" in window) {
+    if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+      window.speechSynthesis.pause();
+      document.getElementById("msg").textContent = "一時停止中です。「再生」で続きから読めます。";
+    } else if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      document.getElementById("msg").textContent = "再開しました。";
+    }
+  }
+}
+
+function rewindScene() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (historyStack.length > 0) {
+    const prev = historyStack.pop();
+    st = { ...prev.st };
+    render(prev.sceneId);
+    document.getElementById("msg").textContent = "一つ前の場面に巻き戻しました。";
+  } else {
+    resetGame();
+    document.getElementById("msg").textContent = "最初の場面に巻き戻しました。";
+  }
+}
+
+function stopAll() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  document.getElementById("msg").textContent = "終了（停止）しました。";
+}
+
+function resetGame() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  historyStack = [];
+  st = { hp: 100, wis: 10, bnd: 10, age: "0歳" };
+  render("s1");
+}
+
+window.onload = () => render("s1");
+</script>
+</body>
+</html>
